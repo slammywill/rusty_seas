@@ -14,7 +14,10 @@ const App = () => {
   const pixiRef = React.useRef(null);
   const containerRef = React.useRef(null);
   const [scale, setScale] = React.useState(50);
+  const [seed, setSeed] = React.useState(0);
   const [mapData, setMapData] = React.useState(null);
+
+  const U32_MAX = 4_294_967_295;
 
   React.useEffect(() => {
     async function initWasm() {
@@ -24,19 +27,24 @@ const App = () => {
     initWasm();
   }, []);
 
-  // Use draw function for Graphics component
+  const generateMap = () => {
+    setMapData(generate_heights(seed, scale));
+    setSeed(Math.floor(Math.random() * U32_MAX));
+  };
+
   const draw = React.useCallback(
     (graphics) => {
+      console.log(mapData);
       const sideLen = pixiRef.current.clientWidth;
       const pixLen = sideLen / scale;
-      console.log(sideLen, pixLen);
       graphics.clear();
       for (let i = 0; i < scale; i++) {
         for (let j = 0; j < scale; j++) {
-          const r = Math.floor(Math.random() * 256);
-          const g = Math.floor(Math.random() * 256);
-          const b = Math.floor(Math.random() * 256);
-          graphics.setFillStyle({ color: `rgb(${r}, ${g}, ${b})` });
+          const val = mapData[j * scale + i];
+          const col = Math.floor(val * 256);
+          graphics.setFillStyle({
+            color: `rgb(${col}, ${col}, ${col})`,
+          });
           graphics.rect(i * pixLen, j * pixLen, pixLen, pixLen);
           graphics.fill();
         }
@@ -57,9 +65,7 @@ const App = () => {
           variant="contained"
           className="generate-map-btn"
           color="success"
-          onClick={() => {
-            setMapData(generate_heights(scale));
-          }}
+          onClick={generateMap}
         >
           Generate Map
         </Button>
