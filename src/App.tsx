@@ -13,8 +13,12 @@ extend({
 const App = () => {
   const pixiRef = React.useRef(null);
   const containerRef = React.useRef(null);
-  const [scale, setScale] = React.useState(50);
+  const [scale, setScale] = React.useState(200);
   const [seed, setSeed] = React.useState(0);
+  const [ampFalloff, setAmpFalloff] = React.useState(0.5);
+  const [octaves, setOctaves] = React.useState(5);
+  const [freqRate, setFreqRate] = React.useState(2.0);
+  const [flatness, setFlatness] = React.useState(2.0);
   const [mapData, setMapData] = React.useState(null);
 
   const U32_MAX = 4_294_967_295;
@@ -28,23 +32,48 @@ const App = () => {
   }, []);
 
   const generateMap = () => {
-    setMapData(generate_heights(seed, scale));
+    setMapData(
+      generate_heights(seed, scale, octaves, ampFalloff, freqRate, flatness),
+    );
     setSeed(Math.floor(Math.random() * U32_MAX));
+  };
+
+  const getColor = (height: number) => {
+    if (height < 0.15) {
+      return "#0049e8";
+    } else if (height < 0.2) {
+      return "#e8d500";
+    } else if (height < 0.25) {
+      return "#75ad44";
+    } else if (height < 0.35) {
+      return "#3e9e15";
+    } else if (height < 0.5) {
+      return "#3e8717";
+    } else if (height < 0.6) {
+      return "#75741c";
+    } else if (height < 0.7) {
+      return "#524a3b";
+    } else if (height < 0.8) {
+            // Alpine
+      return "#8a8a8a";
+    } else {
+            // Snow
+      return "#f5f5f5";
+    }
   };
 
   const draw = React.useCallback(
     (graphics) => {
-      console.log(mapData);
+      if (!mapData) {
+        return;
+      }
       const sideLen = pixiRef.current.clientWidth;
       const pixLen = sideLen / scale;
       graphics.clear();
       for (let i = 0; i < scale; i++) {
         for (let j = 0; j < scale; j++) {
-          const val = mapData[j * scale + i];
-          const col = Math.floor(val * 256);
-          graphics.setFillStyle({
-            color: `rgb(${col}, ${col}, ${col})`,
-          });
+          const height = mapData[j * scale + i];
+          graphics.setFillStyle({ color: getColor(height) });
           graphics.rect(i * pixLen, j * pixLen, pixLen, pixLen);
           graphics.fill();
         }
@@ -74,17 +103,84 @@ const App = () => {
           <Slider
             aria-labelledby="scale-slider"
             valueLabelDisplay="auto"
-            defaultValue={50}
+            defaultValue={scale}
             onChange={(event, val) => {
               setScale(val);
             }}
-            min={10}
-            max={250}
+            min={50}
+            max={400}
             step={5}
             marks={[
+              { value: 50, label: "50" },
+              { value: 200, label: "200" },
+              { value: 400, label: "400" },
+            ]}
+          />
+          <Typography id="octaves-slider">Octaves</Typography>
+          <Slider
+            aria-labelledby="octaves-slider"
+            valueLabelDisplay="auto"
+            defaultValue={octaves}
+            onChange={(event, val) => {
+              setOctaves(val);
+            }}
+            min={1}
+            max={10}
+            marks={[
+              { value: 1, label: "1" },
+              { value: 5, label: "5" },
               { value: 10, label: "10" },
-              { value: 100, label: "100" },
-              { value: 250, label: "250" },
+            ]}
+          />
+          <Typography id="amp-falloff-slider">Amplitude Falloff</Typography>
+          <Slider
+            aria-labelledby="amp-falloff-slider"
+            valueLabelDisplay="auto"
+            defaultValue={ampFalloff}
+            onChange={(event, val) => {
+              setAmpFalloff(val);
+            }}
+            min={0.25}
+            max={0.75}
+            step={0.01}
+            marks={[
+              { value: 0.25, label: "0.25" },
+              { value: 0.5, label: "0.5" },
+              { value: 0.75, label: "0.75" },
+            ]}
+          />
+          <Typography id="freq-rate-slider">Frequency Growth Rate</Typography>
+          <Slider
+            aria-labelledby="freq-rate-slider"
+            valueLabelDisplay="auto"
+            defaultValue={freqRate}
+            onChange={(event, val) => {
+              setFreqRate(val);
+            }}
+            min={1.25}
+            max={4}
+            step={0.01}
+            marks={[
+              { value: 1.25, label: "0.25" },
+              { value: 2.0, label: "2.0" },
+              { value: 4.0, label: "4.0" },
+            ]}
+          />
+          <Typography id="flatness-slider">Flatness</Typography>
+          <Slider
+            aria-labelledby="flatness-slider"
+            valueLabelDisplay="auto"
+            defaultValue={flatness}
+            onChange={(event, val) => {
+              setFlatness(val);
+            }}
+            min={0.1}
+            max={5.0}
+            step={0.01}
+            marks={[
+              { value: 0.1, label: "0.1" },
+              { value: 1.0, label: "1.0" },
+              { value: 5.0, label: "5.0" },
             ]}
           />
         </Paper>
