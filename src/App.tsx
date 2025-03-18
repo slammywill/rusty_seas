@@ -1,5 +1,8 @@
 import React from "react";
-import init, { generate_heights } from "../public/wasm/wasm_crate.js";
+import init, {
+  generate_heights,
+  TerrainGenerator,
+} from "../public/wasm/wasm_crate.js";
 import { Application, extend } from "@pixi/react";
 import { Container, Graphics } from "pixi.js";
 import "./App.css";
@@ -13,19 +16,31 @@ extend({
 const App = () => {
   const pixiRef = React.useRef(null);
   const containerRef = React.useRef(null);
-  const [scale, setScale] = React.useState(200);
-  const [seed, setSeed] = React.useState(0);
-  const [ampFalloff, setAmpFalloff] = React.useState(0.5);
-  const [octaves, setOctaves] = React.useState(5);
-  const [freqRate, setFreqRate] = React.useState(2.0);
-  const [flatness, setFlatness] = React.useState(2.0);
+  const [seed, setSeed] = React.useState<number>(0);
+  const [scale, setScale] = React.useState<number>(200);
+  const [octaves, setOctaves] = React.useState<number>(5);
+  const [ampFalloff, setAmpFalloff] = React.useState<number>(0.5);
+  const [freqRate, setFreqRate] = React.useState<number>(2.0);
+  const [flatness, setFlatness] = React.useState<number>(2.0);
   const [mapData, setMapData] = React.useState(null);
+  const [terrainGenerator, setTerrainGenerator] =
+    React.useState<TerrainGenerator | null>(null);
 
   const U32_MAX = 4_294_967_295;
 
   React.useEffect(() => {
     async function initWasm() {
       await init();
+      setTerrainGenerator(
+        new TerrainGenerator(
+          seed,
+          scale,
+          octaves,
+          ampFalloff,
+          freqRate,
+          flatness,
+        ),
+      );
     }
 
     initWasm();
@@ -54,10 +69,8 @@ const App = () => {
     } else if (height < 0.7) {
       return "#524a3b";
     } else if (height < 0.8) {
-            // Alpine
       return "#8a8a8a";
     } else {
-            // Snow
       return "#f5f5f5";
     }
   };
@@ -174,12 +187,12 @@ const App = () => {
             onChange={(event, val) => {
               setFlatness(val);
             }}
-            min={0.1}
+            min={0.5}
             max={5.0}
             step={0.01}
             marks={[
-              { value: 0.1, label: "0.1" },
-              { value: 1.0, label: "1.0" },
+              { value: 0.5, label: "0.5" },
+              { value: 2.0, label: "2.0" },
               { value: 5.0, label: "5.0" },
             ]}
           />
