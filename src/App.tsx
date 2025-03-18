@@ -13,15 +13,16 @@ extend({
   Graphics,
 });
 
+const DEFAULT_SEED = 0;
+const DEFAULT_SCALE = 200;
+const DEFAULT_OCTAVES = 5;
+const DEFAULT_AMP_FALLOFF = 0.5;
+const DEFAULT_FREQ_RATE = 2.0;
+const DEFAULT_EXPONENT = 2.0;
+
 const App = () => {
   const pixiRef = React.useRef(null);
   const containerRef = React.useRef(null);
-  const [seed, setSeed] = React.useState<number>(0);
-  const [scale, setScale] = React.useState<number>(200);
-  const [octaves, setOctaves] = React.useState<number>(5);
-  const [ampFalloff, setAmpFalloff] = React.useState<number>(0.5);
-  const [freqRate, setFreqRate] = React.useState<number>(2.0);
-  const [flatness, setFlatness] = React.useState<number>(2.0);
   const [mapData, setMapData] = React.useState(null);
   const [terrainGenerator, setTerrainGenerator] =
     React.useState<TerrainGenerator | null>(null);
@@ -33,12 +34,12 @@ const App = () => {
       await init();
       setTerrainGenerator(
         new TerrainGenerator(
-          seed,
-          scale,
-          octaves,
-          ampFalloff,
-          freqRate,
-          flatness,
+          DEFAULT_SEED,
+          DEFAULT_SCALE,
+          DEFAULT_OCTAVES,
+          DEFAULT_AMP_FALLOFF,
+          DEFAULT_FREQ_RATE,
+          DEFAULT_EXPONENT,
         ),
       );
     }
@@ -47,10 +48,8 @@ const App = () => {
   }, []);
 
   const generateMap = () => {
-    setMapData(
-      generate_heights(seed, scale, octaves, ampFalloff, freqRate, flatness),
-    );
-    setSeed(Math.floor(Math.random() * U32_MAX));
+    terrainGenerator.seed = Math.floor(Math.random() * U32_MAX);
+    setMapData(terrainGenerator.generate_terrain());
   };
 
   const getColor = (height: number) => {
@@ -80,6 +79,7 @@ const App = () => {
       if (!mapData) {
         return;
       }
+      const scale = terrainGenerator.get_scale;
       const sideLen = pixiRef.current.clientWidth;
       const pixLen = sideLen / scale;
       graphics.clear();
@@ -116,9 +116,9 @@ const App = () => {
           <Slider
             aria-labelledby="scale-slider"
             valueLabelDisplay="auto"
-            defaultValue={scale}
-            onChange={(event, val) => {
-              setScale(val);
+            defaultValue={DEFAULT_SCALE}
+            onChange={(event, scale) => {
+              terrainGenerator.scale = scale;
             }}
             min={50}
             max={400}
@@ -133,9 +133,9 @@ const App = () => {
           <Slider
             aria-labelledby="octaves-slider"
             valueLabelDisplay="auto"
-            defaultValue={octaves}
-            onChange={(event, val) => {
-              setOctaves(val);
+            defaultValue={DEFAULT_OCTAVES}
+            onChange={(event, octaves) => {
+              terrainGenerator.octaves = octaves;
             }}
             min={1}
             max={10}
@@ -149,9 +149,9 @@ const App = () => {
           <Slider
             aria-labelledby="amp-falloff-slider"
             valueLabelDisplay="auto"
-            defaultValue={ampFalloff}
-            onChange={(event, val) => {
-              setAmpFalloff(val);
+            defaultValue={DEFAULT_AMP_FALLOFF}
+            onChange={(event, amp_falloff) => {
+              terrainGenerator.amplitude_falloff = amp_falloff;
             }}
             min={0.25}
             max={0.75}
@@ -166,9 +166,9 @@ const App = () => {
           <Slider
             aria-labelledby="freq-rate-slider"
             valueLabelDisplay="auto"
-            defaultValue={freqRate}
-            onChange={(event, val) => {
-              setFreqRate(val);
+            defaultValue={DEFAULT_FREQ_RATE}
+            onChange={(event, freq_rate) => {
+              terrainGenerator.frequency_rate = freq_rate;
             }}
             min={1.25}
             max={4}
@@ -183,9 +183,9 @@ const App = () => {
           <Slider
             aria-labelledby="flatness-slider"
             valueLabelDisplay="auto"
-            defaultValue={flatness}
-            onChange={(event, val) => {
-              setFlatness(val);
+            defaultValue={DEFAULT_EXPONENT}
+            onChange={(event, exponent) => {
+              terrainGenerator.exponent = exponent;
             }}
             min={0.5}
             max={5.0}
