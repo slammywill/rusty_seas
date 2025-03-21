@@ -39,13 +39,13 @@ impl TerrainGenerator {
         heights.fill(&JsValue::from(0), 0, heights.length());
         let noise = Perlin::new(self.seed);
         let amp_sum = self.amplitude_sum();
+        let base_scale = 4.0;
 
         for j in 0..self.scale {
             for i in 0..self.scale {
-                let mut value: f64 = 0.0;
+                let mut value = 0.0;
                 let mut frequency = 1.0;
                 let mut amplitude = 1.0;
-                let base_scale = 4.0;
                 for _ in 0..self.octaves {
                     let x = i as f64 / (self.scale as f64 / base_scale) * frequency;
                     let y = j as f64 / (self.scale as f64 / base_scale) * frequency;
