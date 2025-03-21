@@ -23,7 +23,7 @@ const DEFAULT_EXPONENT = 2.0;
 const App = () => {
   const pixiRef = React.useRef(null);
   const containerRef = React.useRef(null);
-  const [mapData, setMapData] = React.useState(null);
+  const [mapData, setMapData] = React.useState<Array<number>>(null);
   const [terrainGenerator, setTerrainGenerator] =
     React.useState<TerrainGenerator | null>(null);
 
