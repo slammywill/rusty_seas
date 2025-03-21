@@ -7,6 +7,14 @@ The application can be used to generate random pixelized maps, mimicing real ter
 This is achieved through the use of layered perlin noise.
 The user is able to adjust the properties of how the noise is mixed together to achieve different results.
 
+## Program Options
+There are several sliders that control how the noise is layered to generate the terrain. A description of what each one does is listed below.
+1. Map Scale - Controls how many pixels are rendered, i.e. the resolution.
+2. Octaves - The number of layers of noise added together.
+3. Amplitude Falloff - The strength of each layer as compared to the previous layer, i.e. A value of 0.5 would indicate that layer 2 has 0.5 x the effect on the heightmap as layer 1.
+4. Frequency Growth Rate - The scale or detail of each layer as compared to the previous layer, i.e. A value of 2 would indicate that layer 2 is "zoomed out" by a factor of 2.
+5. Flatness - The expoent applied to the final height at each pixel. 
+
 ## Requirements
 To build and run this project, you must have Rust and cargo installed, as well as npm.
 
