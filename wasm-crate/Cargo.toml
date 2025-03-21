@@ -10,5 +10,5 @@ crate-type = ["cdylib"]
 wasm-bindgen = "0.2"
 noise = "0.8"
 rand = "0.8"
-getrandom = { version = "0.2", features = ["js"] }  # Required for random number generation in WebAssembly
+getrandom = { version = "0.2", features = ["js"] }
 js-sys = "0.3.77"
